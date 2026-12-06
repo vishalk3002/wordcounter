@@ -1,0 +1,376 @@
+
+<section class="tool" aria-label="Word counting tool">
+  <div class="tool-head">
+    <span><i></i> LIVE TEXT ANALYSIS</span>
+    <small>🔒 Your text stays in this browser</small>
+  </div>
+
+  <div class="stats" aria-live="polite">
+    <div class="stat primary">
+      <span>Words</span>
+      <strong id="words">0</strong>
+    </div>
+    <div class="stat">
+      <span>Characters</span>
+      <strong id="chars">0</strong>
+    </div>
+    <div class="stat">
+      <span>Characters · no spaces</span>
+      <strong id="nospace">0</strong>
+    </div>
+    <div class="stat">
+      <span>Sentences</span>
+      <strong id="sentences">0</strong>
+    </div>
+    <div class="stat">
+      <span>Paragraphs</span>
+      <strong id="paragraphs">0</strong>
+    </div>
+    <div class="stat">
+      <span>Lines</span>
+      <strong id="lines">0</strong>
+    </div>
+  </div>
+
+  <div class="actions">
+    <div>
+      <button id="paste" type="button">Paste</button>
+      <button id="copy" type="button">Copy</button>
+      <button id="download" type="button">Download .txt</button>
+    </div>
+    <div>
+      <button id="undo" type="button" disabled>Undo</button>
+      <button id="redo" type="button" disabled>Redo</button>
+      <button id="clear" class="danger" type="button">Clear</button>
+    </div>
+  </div>
+
+  <label class="sr" for="editor">Enter or paste text to count</label>
+  <textarea
+    id="editor"
+    placeholder="Start typing or paste your text here…"
+    spellcheck="true"
+  ></textarea>
+
+  <div class="editor-foot">
+    <span id="status" role="status">Ready when you are.</span>
+    <span>Ctrl / ⌘ + Enter to focus editor</span>
+  </div>
+
+  <div class="details">
+    <div>
+      <span>Reading time</span>
+      <strong id="reading">0 sec</strong>
+      <small>
+        At
+        <input id="read-speed" type="number" min="50" max="1000" value="200" />
+        words/min
+      </small>
+    </div>
+
+    <div>
+      <span>Speaking time</span>
+      <strong id="speaking">0 sec</strong>
+      <small>
+        At
+        <input id="speak-speed" type="number" min="50" max="500" value="130" />
+        words/min
+      </small>
+    </div>
+
+    <div>
+      <span>Average word length</span>
+      <strong id="average">0</strong>
+      <small>Characters per word</small>
+    </div>
+  </div>
+
+  <details class="advanced">
+    <summary>More text analysis</summary>
+    <div class="analysis">
+      <div>
+        <span>Unique words</span>
+        <strong id="unique">0</strong>
+      </div>
+      <div>
+        <span>Longest word</span>
+        <strong id="longest">—</strong>
+      </div>
+      <div>
+        <span>Most-used words</span>
+        <div id="frequent" class="chips">
+          Your frequent words will appear here.
+        </div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<script>
+  function getEl<T extends HTMLElement>(id: string): T {
+    const element = document.getElementById(id);
+
+    if (!element) {
+      throw new Error(`Required element #${id} was not found.`);
+    }
+
+    return element as T;
+  }
+
+  const editor = getEl<HTMLTextAreaElement>('editor');
+
+  const readSpeed = getEl<HTMLInputElement>('read-speed');
+  const speakSpeed = getEl<HTMLInputElement>('speak-speed');
+
+  const frequent = getEl<HTMLDivElement>('frequent');
+  const status = getEl<HTMLElement>('status');
+
+  const undoButton = getEl<HTMLButtonElement>('undo');
+  const redoButton = getEl<HTMLButtonElement>('redo');
+
+  const clearButton = getEl<HTMLButtonElement>('clear');
+  const copyButton = getEl<HTMLButtonElement>('copy');
+  const pasteButton = getEl<HTMLButtonElement>('paste');
+  const downloadButton = getEl<HTMLButtonElement>('download');
+
+  const tokens = (value: string): string[] =>
+    value.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu) || [];
+
+  const common = new Set<string>(
+    'the a an and or but is are was were to of in on for with as at by it this that be from i you he she we they my your our their not have has had'.split(' ')
+  );
+
+  const duration = (wordCount: number, speed: number): string => {
+    if (!wordCount) return '0 sec';
+
+    const seconds = Math.ceil((wordCount / Math.max(1, speed)) * 60);
+
+    if (seconds < 60) {
+      return `${seconds} sec`;
+    }
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return `${minutes} min${remainingSeconds ? ` ${remainingSeconds} sec` : ''}`;
+  };
+
+  let history: string[] = [''];
+  let pos = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function setText(id: string, value: string | number): void {
+    getEl<HTMLElement>(id).textContent = String(value);
+  }
+
+  function updateHistoryButtons(): void {
+    undoButton.disabled = pos <= 0;
+    redoButton.disabled = pos >= history.length - 1;
+  }
+
+  function render(): void {
+    const content = editor.value;
+    const trimmed = content.trim();
+
+    const words: string[] = tokens(content);
+    const frequency = new Map<string, number>();
+
+    for (const word of words) {
+      const key = word.toLocaleLowerCase();
+
+      if (key.length > 1 && !common.has(key)) {
+        frequency.set(key, (frequency.get(key) || 0) + 1);
+      }
+    }
+
+    const sorted = [...frequency.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8);
+
+    const characterCount = [...content].length;
+
+    setText('words', words.length.toLocaleString());
+    setText('chars', characterCount.toLocaleString());
+
+    setText(
+      'nospace',
+      [...content].filter((character) => !/\s/u.test(character)).length.toLocaleString()
+    );
+
+    setText(
+      'sentences',
+      trimmed ? (trimmed.match(/[.!?]+(?=\s|$)/g) || []).length : 0
+    );
+
+    setText(
+      'paragraphs',
+      trimmed
+        ? trimmed.split(/\n\s*\n/).filter((paragraph) => paragraph.trim()).length
+        : 0
+    );
+
+    setText(
+      'lines',
+      content ? content.split(/\r\n|\r|\n/).length : 0
+    );
+
+    setText(
+      'reading',
+      duration(words.length, Number(readSpeed.value) || 200)
+    );
+
+    setText(
+      'speaking',
+      duration(words.length, Number(speakSpeed.value) || 130)
+    );
+
+    const averageLength = words.length
+      ? (
+          words.reduce(
+            (total, word) => total + [...word].length,
+            0
+          ) / words.length
+        ).toFixed(1)
+      : '0';
+
+    setText('average', averageLength);
+
+    const uniqueWords = new Set(
+      words.map((word) => word.toLocaleLowerCase())
+    );
+
+    setText('unique', uniqueWords.size);
+
+    const longestWord = words.length
+      ? words.reduce((longest, current) =>
+          [...longest].length >= [...current].length ? longest : current
+        )
+      : '—';
+
+    setText('longest', longestWord);
+
+    frequent.replaceChildren();
+
+    if (sorted.length) {
+      for (const [word, count] of sorted) {
+        const chip = document.createElement('span');
+
+        chip.className = 'chip';
+        chip.textContent = `${word} · ${count}`;
+
+        frequent.append(chip);
+      }
+    } else {
+      frequent.textContent = 'Your frequent words will appear here.';
+    }
+
+    status.textContent = content
+      ? `${characterCount.toLocaleString()} characters analysed locally`
+      : 'Ready when you are.';
+  }
+
+  function save(): void {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+
+    timer = setTimeout(() => {
+      if (history[pos] !== editor.value) {
+        history = history.slice(0, pos + 1);
+        history.push(editor.value);
+        pos++;
+
+        if (history.length > 60) {
+          history.shift();
+          pos--;
+        }
+
+        updateHistoryButtons();
+      }
+    }, 300);
+  }
+
+  editor.addEventListener('input', () => {
+    render();
+    save();
+  });
+
+  readSpeed.addEventListener('input', render);
+  speakSpeed.addEventListener('input', render);
+
+  clearButton.addEventListener('click', () => {
+    editor.value = '';
+    render();
+    save();
+    editor.focus();
+  });
+
+  copyButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(editor.value);
+      status.textContent = 'Text copied.';
+    } catch {
+      editor.select();
+      status.textContent = 'Select and copy your text.';
+    }
+  });
+
+  pasteButton.addEventListener('click', async () => {
+    try {
+      editor.value = await navigator.clipboard.readText();
+
+      render();
+      save();
+      editor.focus();
+    } catch {
+      status.textContent =
+        'Clipboard permission unavailable. Use Ctrl/⌘ + V.';
+      editor.focus();
+    }
+  });
+
+  downloadButton.addEventListener('click', () => {
+    const file = new Blob([editor.value], {
+      type: 'text/plain;charset=utf-8',
+    });
+
+    const url = URL.createObjectURL(file);
+    const anchor = document.createElement('a');
+
+    anchor.href = url;
+    anchor.download = 'my-text.txt';
+    anchor.click();
+
+    URL.revokeObjectURL(url);
+  });
+
+  undoButton.addEventListener('click', () => {
+    if (pos > 0) {
+      pos--;
+      editor.value = history[pos];
+
+      render();
+      updateHistoryButtons();
+    }
+  });
+
+  redoButton.addEventListener('click', () => {
+    if (pos < history.length - 1) {
+      pos++;
+      editor.value = history[pos];
+
+      render();
+      updateHistoryButtons();
+    }
+  });
+
+  document.addEventListener('keydown', (event: KeyboardEvent) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      editor.focus();
+    }
+  });
+
+  render();
+  updateHistoryButtons();
+</script>

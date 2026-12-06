@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CONTACT_EMAIL } from '../../config';
+---
+<BaseLayout title="Contact | WordCounter" description="Contact WordCounter with questions, corrections or feedback."><section class="container legal"><span class="eyebrow">GET IN TOUCH</span><h1>Contact</h1><p>We welcome feedback, bug reports, accessibility suggestions and corrections that can help improve this website.</p><h2>Email</h2><p>Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+ <!--    <p class="callout">
+    <b>Before launch:</b> Replace this placeholder address with an email address you actively monitor.</p> -->
+    <h2>What to include</h2><ul><li>The page or feature you are referring to.</li><li>What you expected to happen.</li><li>What happened instead, including browser/device details if relevant.</li></ul><p>Please do not email passwords, payment details or other sensitive personal information.</p></section></BaseLayout>
