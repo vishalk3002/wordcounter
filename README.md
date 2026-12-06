@@ -42,3 +42,4 @@ npm run preview
 - Word tokenization treats sequences of Unicode letters/numbers as words and allows internal apostrophes/hyphens. Other tools may use different conventions.
 - Frequency analysis ignores a small set of common English words. It is not grammar checking, plagiarism detection or AI detection.
 - Privacy Policy and Terms must be customised to your actual implementation.
+# wordcounter
