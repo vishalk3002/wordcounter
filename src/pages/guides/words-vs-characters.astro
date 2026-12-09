@@ -1,4 +1,68 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="Words vs Characters: What's the Difference? | WordCounter" description="Understand the difference between word count, character count and character count without spaces."><article class="container legal article"><span class="eyebrow">WRITING GUIDE</span><h1>Words vs. characters: what's the difference?</h1><p class="lead">Word count measures units of text; character count measures individual characters in the text.</p><h2>Word count</h2><p>Word count is useful for essays, reports, articles and applications that specify a length in words. Counting conventions can differ for punctuation, hyphenated terms and some languages.</p><h2>Character count</h2><p>Character count is useful for titles, social posts, form fields and other places where total length is restricted. Depending on the platform, spaces and line breaks may count too.</p><h2>Characters without spaces</h2><p>This count removes whitespace such as spaces, tabs and line breaks. It can help when a requirement explicitly excludes spaces, but check the rules of the service receiving your text.</p><p>Use the <a href="/">WordCounter tool</a> to see words, total characters and characters without whitespace together.</p></article></BaseLayout>
+<BaseLayout title="Words vs Characters: What's the Difference? | WordCounter" description="Understand word count, character count and character count without spaces, with examples and practical uses.">
+<article class="container legal article">
+  <span class="eyebrow">WRITING GUIDE</span>
+  <h1>Words vs. characters: what's the difference?</h1>
+  <p class="lead">Word count measures words in a piece of text, while character count measures the individual characters that make up that text. Both are useful, but they answer different questions.</p>
+
+  <h2>1. What is word count?</h2>
+  <p>Word count is the number of words in a passage. It is commonly used for essays, reports, articles, applications and other writing tasks with length requirements.</p>
+  <p>Consider this sentence:</p>
+  <blockquote><p>The quick brown fox jumps over the lazy dog.</p></blockquote>
+  <p>It contains nine words. Each word is separated by a space, making the count easy to understand in this example.</p>
+  <p>However, different counting tools may handle hyphenated words, contractions, numbers and certain punctuation differently.</p>
+
+  <h2>2. What is character count?</h2>
+  <p>A character count measures the individual characters in a text. Characters include letters, numbers, punctuation marks, spaces and, depending on the counting method, line breaks.</p>
+  <p>For example, the text <strong>Hello world!</strong> contains 12 characters when the space and exclamation mark are included.</p>
+  <p>Character limits are useful for:</p>
+  <ul>
+    <li>Social media posts and profile descriptions.</li>
+    <li>Website titles and meta descriptions.</li>
+    <li>Online forms with text-length restrictions.</li>
+    <li>SMS messages and short descriptions.</li>
+    <li>Product names and advertising copy.</li>
+  </ul>
+
+  <h2>3. Characters with spaces vs. without spaces</h2>
+  <p>Some tools provide two character measurements. The first includes spaces, while the second excludes whitespace such as spaces, tabs and line breaks.</p>
+  <p>For example:</p>
+  <table>
+    <thead><tr><th>Text</th><th>Characters</th></tr></thead>
+    <tbody>
+      <tr><td>Hello world</td><td>11 including the space</td></tr>
+      <tr><td>Hello world</td><td>10 excluding the space</td></tr>
+    </tbody>
+  </table>
+  <p>This distinction matters when a platform or assignment specifically asks for characters without spaces. Always check whether its rules also exclude line breaks or other whitespace.</p>
+
+  <h2>4. Which count should you use?</h2>
+  <table>
+    <thead><tr><th>Situation</th><th>Useful measurement</th></tr></thead>
+    <tbody>
+      <tr><td>College essay</td><td>Word count</td></tr>
+      <tr><td>Social media character limit</td><td>Character count</td></tr>
+      <tr><td>Short website title</td><td>Character count</td></tr>
+      <tr><td>Long-form article</td><td>Word count</td></tr>
+      <tr><td>Form requiring characters without spaces</td><td>Character count excluding whitespace</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Why counts can differ between tools</h2>
+  <p>Different applications may use different rules for counting words and characters. Unicode text adds another consideration: some visible symbols and emoji are represented internally by multiple code units or code points.</p>
+  <p>Consequently, a character count from one application may not always match another. If you are working with a strict platform limit, check the result in the platform where you will submit the text.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Is a space considered a character?</h3>
+  <p>Yes, in a character count that includes spaces. A count excluding spaces removes whitespace according to the tool's counting rules.</p>
+  <h3>Can a sentence have more characters than words?</h3>
+  <p>Yes. Each word usually contains multiple characters, and punctuation and spaces add to the character total.</p>
+  <h3>Are word count and character count interchangeable?</h3>
+  <p>No. Word count measures the number of words, while character count measures text length at the character level.</p>
+
+  <p>Use the <a href="/">free WordCounter tool</a> to see word count, total characters and characters without whitespace together.</p>
+  <p>You may also find <a href="/guides/why-word-count-matters/">why word count matters</a> and <a href="/guides/how-reading-time-is-estimated/">reading time estimation</a> useful.</p>
+</article>
+</BaseLayout>
